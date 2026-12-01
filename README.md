@@ -12,7 +12,7 @@ This is the local public-information and proposed community-screen network compo
 
 ## Latest branding and deployment notes
 
-The 25 November source update replaces low-resolution browser/share artwork with reviewed high-resolution PNG previews. The homepage Open Graph image is `public/assets/straddie-noticeboard-share-20261126.png` (1200 × 630). The current Worker configuration remains static assets from `public/`; the reviewed notice feed is a published data file, not an authenticated editorial CMS. Source and image changes do not establish live deployment or cache refresh on every sharing platform.
+The 25 November source update replaces low-resolution browser/share artwork with reviewed high-resolution PNG previews. The homepage Open Graph image is `public/assets/straddie-noticeboard-share-20261126.png` (1200 × 630). The Worker serves the site assets from `public/` and routes `/robots.txt` through `worker.mjs` using the same checked-in policy file; the reviewed notice feed is a published data file, not an authenticated editorial CMS. Source and image changes do not establish live deployment or cache refresh on every sharing platform.
 
 ## Run locally
 
@@ -42,7 +42,7 @@ The [pilot board](http://localhost:4185/board.html?mode=pilot) and [pilot screen
 
 The [public Straddie Noticeboard Network site](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/) runs on Cloudflare Workers Static Assets. The [reviewed noticeboard](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/board.html?mode=pilot) reads the published feed. The [practice board](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/board.html) carries example notices.
 
-To publish an update, run `npm run check`, then `npx wrangler deploy` from the repository root while signed in to the Cloudflare account. `wrangler.jsonc` selects the Worker and the `public/` directory. `public/.assetsignore` keeps the two retired aerial images out of the upload.
+To publish an update, run `npm run check`, then `npx wrangler deploy` from the repository root while signed in to the Cloudflare account. `wrangler.jsonc` selects the Worker and the `public/` directory. `public/.assetsignore` keeps the two retired aerial images out of the upload. The robots route allows public search discovery and reserves training-bot access under the existing Strange But True terms. A targeted robots-only deployment can retain the currently deployed assets; it is not evidence that newer page or feed changes have been released.
 
 ## Notices and images
 
