@@ -4,6 +4,12 @@ A local community resource and a proposal for permanent noticeboard infrastructu
 
 Luke Nathan Hayes holds the preparatory work and prototype through his business, Strange But True. The noticeboard is intended to be the first project of Ready SETCO, a proposed co-operative that depends on local people choosing to form and support it. If formed, its members would decide whether and how to take on the service through an agreed handover. Participating sites, asset ownership, service agreements and funding still need local agreement. The prototype includes a reviewed public feed. [Strange But True](https://auraofintelligence.github.io/strange-but-true/index.html) · [Ready SETCO’s first project proposal](https://ready-setco.auraofintelligence.workers.dev/media-assets.html#noticeboard-first)
 
+## Role in Aura of Intelligence
+
+This is the local public-information and proposed community-screen network component of **[Aura of Intelligence](https://auraofintelligence.github.io/)**, Luke Nathan Hayes's single master system for Joyful Responsible Abundance. It connects reviewed community notices, events and local stories with the proposed distribution of useful information to phones, club televisions, buses, ferries and public touchscreens across Minjerribah. The current published feed is the starting implementation; permanent installations, editorial services and the proposed Ready SET Co-op handover need their own agreements.
+
+[Open the website](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/) · [Explore the master system's project map](https://auraofintelligence.github.io/project-atlas/)
+
 ## Latest branding and deployment notes
 
 The 25 November source update replaces low-resolution browser/share artwork with reviewed high-resolution PNG previews. The homepage Open Graph image is `public/assets/straddie-noticeboard-share-20261126.png` (1200 × 630). The current Worker configuration remains static assets from `public/`; the reviewed notice feed is a published data file, not an authenticated editorial CMS. Source and image changes do not establish live deployment or cache refresh on every sharing platform.
