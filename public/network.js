@@ -7,7 +7,7 @@ export const projects = [
   },
   {
     name: 'Ready SETCO',
-    url: 'https://ready-setco.auraofintelligence.workers.dev/index.html',
+    url: 'https://readysetco-op.com/index.html',
     description: 'The proposed island co-operative. Luke proposes the noticeboard as its first project, bringing local publishers and hosts together and training people to review notices and look after screens.',
     group: 'Island life',
   },

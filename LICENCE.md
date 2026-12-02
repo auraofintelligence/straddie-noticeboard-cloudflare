@@ -3,7 +3,9 @@
 Copyright (c) 2026 Luke Nathan Hayes / Strange But True / Aura of Intelligence.
 All rights reserved except as allowed below.
 
-This is a plain-language licence for straddie-noticeboard-network.
+This is a plain-language licence for straddie-noticeboard-cloudflare.
+
+This project builds on the original straddie-noticeboard-network by Luke Nathan Hayes / Strange But True / Aura of Intelligence, under the same licence. Original source: https://github.com/auraofintelligence/straddie-noticeboard-network
 
 This is not an open-source licence. It is a public source licence: people can read, learn from and use the work personally, but commercial and corporate rights stay with Luke Nathan Hayes.
 
@@ -15,8 +17,8 @@ You may use a personal AI assistant to help read, explain or adapt the repo for 
 
 If you use or adapt the work, give clear credit:
 
-Based on straddie-noticeboard-network by Luke Nathan Hayes / Strange But True / Aura of Intelligence.
-Original project: https://github.com/auraofintelligence/straddie-noticeboard-network
+Based on straddie-noticeboard-cloudflare by Luke Nathan Hayes / Strange But True / Aura of Intelligence.
+Original project: https://github.com/auraofintelligence/straddie-noticeboard-cloudflare
 Used under the Strange But True Public Source Licence.
 
 ## 2. What You Cannot Do Without Permission
