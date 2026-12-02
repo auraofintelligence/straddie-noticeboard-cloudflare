@@ -2,11 +2,28 @@
 
 A local community resource and a proposal for permanent noticeboard infrastructure on Minjerribah / North Stradbroke Island. The funding case covers island-wide installation, year-round editorial and technical operations, maintenance and asset renewal. The December–January school holidays are a possible opening season. The public board is an everyday use of a wider network designed for self-sovereignty. The independent A$6 million pitch would establish a local computing node in Dunwich for uses including digital twins of councils, electorates and bioregions. The longer-term ambition is to develop volunteer and tourism operations architecture on Straddie for Brisbane 2032.
 
-Luke Nathan Hayes holds the preparatory work and prototype through his business, Strange But True. The noticeboard is intended to be the first project of Ready SETCO, a proposed co-operative that depends on local people choosing to form and support it. If formed, its members would decide whether and how to take on the service through an agreed handover. Participating sites, asset ownership, service agreements and funding still need local agreement. The prototype includes a reviewed public feed. [Strange But True](https://auraofintelligence.github.io/strange-but-true/index.html) · [Ready SETCO’s first project proposal](https://readysetco-op.com/media-assets.html#noticeboard-first)
+Luke Nathan Hayes holds the preparatory work and prototype through his business, Strange But True. The noticeboard is intended to be the first project of Ready SETCO, a proposed co-operative that depends on local people choosing to form and support it. If formed, its members would decide whether and how to take on the service through an agreed handover. Participating sites, asset ownership, service agreements and funding still need local agreement. The prototype includes an approved-feed demonstration, alongside fictional practice notices; this does not establish an operating noticeboard service. [Strange But True](https://auraofintelligence.github.io/strange-but-true/index.html) · [Ready SETCO’s first project proposal](https://readysetco-op.com/media-assets.html#noticeboard-first)
+
+## Community interfaces for future agents
+
+Updated 2 December 2026. The domain and subdomain below are the community-facing entrances to these connected projects.
+
+| Community interface | Address | Purpose | Source repository |
+| --- | --- | --- | --- |
+| ready SET Co-op | [readysetco-op.com](https://readysetco-op.com/) | Co-op proposal, participation, training and work, member portal, courses and process maps | [ready-set-co-op-trust-hub](https://github.com/auraofintelligence/ready-set-co-op-trust-hub) |
+| Straddie Noticeboard Network (SNN) | [snn.readysetco-op.com](https://snn.readysetco-op.com/) | Noticeboard proposal, demonstration boards and screens, notice drafting and community information | [straddie-noticeboard-cloudflare](https://github.com/auraofintelligence/straddie-noticeboard-cloudflare) |
+
+Use these addresses in public links, onboarding instructions, navigation, canonical URLs and future documentation. Accounts, courses and administration open through [the ready SET Co-op portal](https://readysetco-op.com/portal.html). Link between the two community interfaces where their activities connect.
+
+The existing `workers.dev` hostnames are technical aliases of the same deployments; retain them for diagnostics and compatibility. GitHub is the source and development home. Earlier GitHub Pages editions are historical entry points. Direct the community to the domain and subdomain above.
+
+Both projects remain proposals. Available website tools, draft courses and demonstration notices do not establish an operating screen network, cooperative registration, confirmed work placements or nationally recognised training. Preserve the stated stage of each feature.
+
+Continue publishing through each repository's existing `main` → Cloudflare build connection. Preserve the `ready-setco` and `straddie-noticeboard-cloudflare` Worker identities and the existing Ready SETCO D1 database. Check GitHub `main` before resuming a local checkout: it can be ahead of this PC. Compare and preserve local edits before synchronising.
 
 ## Role in Aura of Intelligence
 
-This is the local public-information and proposed community-screen network component of **[Aura of Intelligence](https://auraofintelligence.github.io/)**, Luke Nathan Hayes's single master system for Joyful Responsible Abundance. It connects reviewed community notices, events and local stories with the proposed distribution of useful information to phones, club televisions, buses, ferries and public touchscreens across Minjerribah. The current published feed is the starting implementation; permanent installations, editorial services and the proposed Ready SET Co-op handover need their own agreements.
+This is the local public-information and proposed community-screen network component of **[Aura of Intelligence](https://auraofintelligence.github.io/)**, Luke Nathan Hayes's single master system for Joyful Responsible Abundance. It connects reviewed community notices, events and local stories with the proposed distribution of useful information to phones, club televisions, buses, ferries and public touchscreens across Minjerribah. The published website provides demonstration tools and a feed implementation; permanent installations, editorial services and the proposed Ready SET Co-op handover need their own agreements.
 
 [Open the website](https://snn.readysetco-op.com/) · [Explore the master system's project map](https://auraofintelligence.github.io/project-atlas/)
 
