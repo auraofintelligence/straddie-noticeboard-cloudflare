@@ -42,9 +42,11 @@ The [pilot board](http://localhost:4185/board.html?mode=pilot) and [pilot screen
 
 The [public Straddie Noticeboard Network site](https://snn.readysetco-op.com/) runs on Cloudflare Workers Static Assets. The [reviewed noticeboard](https://snn.readysetco-op.com/board.html?mode=pilot) reads the published feed. The [practice board](https://snn.readysetco-op.com/board.html) carries example notices.
 
-To publish an update, run `npm run check`, then `npx wrangler deploy` from the repository root while signed in to the Cloudflare account. `wrangler.jsonc` selects the Worker and the `public/` directory. `public/.assetsignore` keeps the two retired aerial images out of the upload.
+Cloudflare Workers Builds connects this repository to the existing `straddie-noticeboard-cloudflare` Worker. Pushes to `main` run `npm run check`, then `npx wrangler deploy` if the checks pass. The build runs from the repository root. Other branches do not publish to production.
 
-The custom domain `snn.readysetco-op.com` is attached to the `straddie-noticeboard-cloudflare` Worker in the `readysetco-op.com` Cloudflare zone. Cloudflare manages its DNS record and HTTPS certificate. The custom domain is also declared in `wrangler.jsonc`, and `workers_dev: true` keeps the original [workers.dev address](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/) available. Both addresses serve the same deployment. As checked on 2 December 2026, this Worker has no automatic GitHub build trigger; updating GitHub alone does not publish site changes.
+`wrangler.jsonc` selects the Worker, the `public/` directory and the custom domain. `public/.assetsignore` keeps the two retired aerial images out of the upload. For a manual deployment, run the same check and deploy commands from the repository root while signed in to the Cloudflare account.
+
+The custom domain `snn.readysetco-op.com` is attached to the `straddie-noticeboard-cloudflare` Worker in the `readysetco-op.com` Cloudflare zone. Cloudflare manages its DNS record and HTTPS certificate. The custom domain is also declared in `wrangler.jsonc`, and `workers_dev: true` keeps the original [workers.dev address](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/) available. Both addresses serve the same deployment. Automatic publishing was connected on 2 December 2026. Build progress and failures appear under the Worker's Builds settings in Cloudflare.
 
 ## Notices and images
 
