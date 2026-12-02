@@ -8,7 +8,7 @@ Luke Nathan Hayes holds the preparatory work and prototype through his business,
 
 This is the local public-information and proposed community-screen network component of **[Aura of Intelligence](https://auraofintelligence.github.io/)**, Luke Nathan Hayes's single master system for Joyful Responsible Abundance. It connects reviewed community notices, events and local stories with the proposed distribution of useful information to phones, club televisions, buses, ferries and public touchscreens across Minjerribah. The current published feed is the starting implementation; permanent installations, editorial services and the proposed Ready SET Co-op handover need their own agreements.
 
-[Open the website](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/) · [Explore the master system's project map](https://auraofintelligence.github.io/project-atlas/)
+[Open the website](https://snn.readysetco-op.com/) · [Explore the master system's project map](https://auraofintelligence.github.io/project-atlas/)
 
 ## Latest branding and deployment notes
 
@@ -40,9 +40,11 @@ The [pilot board](http://localhost:4185/board.html?mode=pilot) and [pilot screen
 
 ## Cloudflare
 
-The [public Straddie Noticeboard Network site](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/) runs on Cloudflare Workers Static Assets. The [reviewed noticeboard](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/board.html?mode=pilot) reads the published feed. The [practice board](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/board.html) carries example notices.
+The [public Straddie Noticeboard Network site](https://snn.readysetco-op.com/) runs on Cloudflare Workers Static Assets. The [reviewed noticeboard](https://snn.readysetco-op.com/board.html?mode=pilot) reads the published feed. The [practice board](https://snn.readysetco-op.com/board.html) carries example notices.
 
 To publish an update, run `npm run check`, then `npx wrangler deploy` from the repository root while signed in to the Cloudflare account. `wrangler.jsonc` selects the Worker and the `public/` directory. `public/.assetsignore` keeps the two retired aerial images out of the upload.
+
+The custom domain `snn.readysetco-op.com` is attached to the `straddie-noticeboard-cloudflare` Worker in the `readysetco-op.com` Cloudflare zone. Cloudflare manages its DNS record and HTTPS certificate. The custom domain is also declared in `wrangler.jsonc`, and `workers_dev: true` keeps the original [workers.dev address](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/) available. Both addresses serve the same deployment. As checked on 2 December 2026, this Worker has no automatic GitHub build trigger; updating GitHub alone does not publish site changes.
 
 ## Notices and images
 
