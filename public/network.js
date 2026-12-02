@@ -116,7 +116,7 @@ export const projects = [
   {
     name: 'Gamify Democracy',
     url: 'https://gamifydemocracy.com/',
-    description: 'Start with an everyday concern and follow it to evidence and an action. The island board uses the same approach when it takes a reader from a headline to its issuer.',
+    description: 'Start with an everyday concern and follow it to evidence and an action. The proposed board would use the same approach, taking a reader from a headline to its source.',
     group: 'Civic & digital',
   },
   {
@@ -164,7 +164,7 @@ export const projects = [
   {
     name: "Joyful Responsible Abundance",
     url: "https://auraofintelligence.github.io/joyful-responsible-abundance/start-here.html",
-    description: "The wider vision connects shared tools with responsibility for their use. The island proposal puts that into practice through local publishing, volunteering and paid media work.",
+    description: "The wider vision connects shared tools with responsibility for their use. The island proposal explores that through local publishing, volunteering and paid media work.",
     group: "Civic & digital",
   },
   {

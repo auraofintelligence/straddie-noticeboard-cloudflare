@@ -171,8 +171,8 @@
   grid-template-rows: auto 1fr;
   gap: 1rem;
   width: 100%;
-  min-height: 21rem;
-  aspect-ratio: 16 / 9;
+  min-height: max(21rem, 56.25cqw);
+  aspect-ratio: auto;
   padding: clamp(1rem, 5cqw, 3rem);
   color: #fffefa;
   background: linear-gradient(128deg, #0b2d33 40%, #0e554d);
@@ -181,7 +181,8 @@
 
 .screen-display.is-portrait {
   width: min(100%, 27rem);
-  aspect-ratio: 9 / 16;
+  min-height: min(177.778cqw, 48rem);
+  aspect-ratio: auto;
   margin-inline: auto;
   padding: clamp(1.1rem, 5cqw, 1.75rem);
 }
@@ -267,6 +268,7 @@
 }
 
 .screen-media {
+  min-width: 0;
   margin: 0;
 }
 
@@ -286,6 +288,7 @@
 .screen-display.is-portrait .screen-media.uses-spot-art img { max-height: 11rem; }
 
 .screen-media figcaption {
+  overflow-wrap: anywhere;
   margin-top: .45rem;
   color: #e0f0eb;
   font-size: .8rem;
@@ -311,6 +314,7 @@
 }
 
 .screen-workbench:fullscreen .screen-display {
+  min-height: 21rem;
   order: -1;
   flex: 1 0 auto;
   aspect-ratio: auto;
@@ -490,3 +494,8 @@
 }
 
 .board-empty-art { margin: 0 auto .7rem; }
+
+@container (max-width: 40rem) {
+  .screen-slide { grid-template-columns: minmax(0, 1fr); }
+  .screen-display:not(.is-portrait) .screen-media img { aspect-ratio: 16 / 8; }
+}

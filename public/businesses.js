@@ -81,7 +81,7 @@ function buildPlan() {
     lines.push('');
   }
 
-  lines.push('Review with the team before confirming this outlet’s participation dates and ongoing responsibilities.', '');
+  lines.push('Planning draft for a proposed network. Review it with the people responsible before agreeing to a trial or ongoing work.', '');
   return lines.join('\n');
 }
 

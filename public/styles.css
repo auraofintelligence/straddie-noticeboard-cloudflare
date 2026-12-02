@@ -172,3 +172,27 @@ h2 { font-size: clamp(2.35rem, 4.8vw, 3.65rem); }
   .notice-grid, .project-grid, .guide-columns { grid-template-columns: 1fr; }
   .footer-inner { grid-template-columns: 1fr; }
 }
+
+/* Generated decorative sprites; labels remain ordinary accessible text. */
+.editorial-sprite.editorial-sprite {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--sprite-size, 56px);
+  height: var(--sprite-size, 56px);
+  vertical-align: middle;
+  background-color: transparent;
+  background-image: url('./assets/icons/noticeboard-accurate-20261202.png');
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+  background-position: var(--sprite-position, 0% 0%);
+}
+.sprite-portable-screen { --sprite-position: 0% 0%; }
+.sprite-bus-display { --sprite-position: 50% 0%; }
+.sprite-bus-stop { --sprite-position: 100% 0%; }
+.sprite-media-player { --sprite-position: 0% 50%; }
+.sprite-notice-update { --sprite-position: 50% 50%; }
+.sprite-video-editing { --sprite-position: 100% 50%; }
+.sprite-volunteers { --sprite-position: 0% 100%; }
+.sprite-maintenance { --sprite-position: 50% 100%; }
+.sprite-working-holiday { --sprite-position: 100% 100%; }
+.proposal-status { font-weight: 600; }

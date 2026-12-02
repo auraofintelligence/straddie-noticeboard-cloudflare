@@ -35,7 +35,7 @@ const island = document.querySelector('#screen-island');
 const rotationMs = 12000;
 const address = new URLSearchParams(window.location.search);
 const isPilot = address.get('mode') === 'pilot';
-const itemLabel = isPilot ? 'reviewed pilot' : 'sample';
+const itemLabel = isPilot ? 'pilot demo' : 'sample';
 const sampleLoadedAt = new Intl.DateTimeFormat('en-AU', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -76,14 +76,14 @@ function render() {
   touchPrevious.disabled = previous.disabled;
   touchNext.disabled = next.disabled;
   play.disabled = filtered.length < 2;
-  if (isPilot) badge.textContent = notice ? 'Reviewed pilot notice' : 'Reviewed pilot feed';
+  if (isPilot) badge.textContent = notice ? 'Pilot demo notice' : 'Pilot feed demo';
   const mapPlace = notice?.place || placeSelect.value;
   island.href = mapPlace ? `./island.html?${new URLSearchParams({ place: mapPlace })}` : './island.html';
   renderMedia(notice);
 
   if (!notice) {
-    if (feedState === 'loading') empty.textContent = 'Checking the reviewed pilot feed…';
-    else if (feedState === 'unavailable') empty.textContent = 'The reviewed pilot feed is unavailable. This screen will try again shortly.';
+    if (feedState === 'loading') empty.textContent = 'Loading the pilot demonstration…';
+    else if (feedState === 'unavailable') empty.textContent = 'The pilot demonstration could not load. Try the practice screen instead.';
     else empty.textContent = `There are no current ${itemLabel} notices for this selection.`;
     return;
   }
@@ -163,7 +163,7 @@ function setOutageDrill(enabled) {
   badge.textContent = enabled ? 'Outage drill · sample copy' : 'Sample notice';
   cacheNote.hidden = !enabled;
   cacheNote.textContent = enabled
-    ? `Sample text loaded ${sampleLoadedAt} Queensland time. In an outage, a saved notice could be out of date.`
+    ? `Text-only demonstration · loaded ${sampleLoadedAt} Queensland time. A future offline service would need a tested local copy.`
     : '';
   display.classList.toggle('is-outage', enabled);
   render();
@@ -193,12 +193,12 @@ const pageTitle = document.querySelector('#screen-page-title');
 const pageDescription = document.querySelector('#screen-page-description');
 const boardLink = document.querySelector('#screen-board-link');
 if (isPilot) {
-  document.title = 'Pilot screen | Straddie Noticeboard Network';
-  pageTitle.textContent = 'Pilot screen';
-  pageDescription.textContent = 'Choose a wide display for a venue, vehicle or stop, or a touchscreen kiosk. Filter by place to see the current notices approved for that outlet.';
-  boardLink.textContent = 'Read the reviewed noticeboard';
+  document.title = 'Pilot screen demo | Straddie Noticeboard Network';
+  pageTitle.textContent = 'Pilot screen demo';
+  pageDescription.textContent = 'This demonstrates a proposed reviewed feed. SNN is still a proposal. Try the practice screen to see fictional examples.';
+  boardLink.textContent = 'Open the pilot feed demo';
   document.querySelector('#screen-pilot-guide').hidden = false;
-  status.textContent = 'This screen refreshes from the reviewed pilot feed.';
+  status.textContent = 'SNN is proposed. This screen demonstrates the feed and display layout.';
   watchPilotFeed((state, currentNotices) => {
     const activeNotice = filtered[index]?.id || new URLSearchParams(window.location.search).get('notice');
     feedState = state;
@@ -208,11 +208,11 @@ if (isPilot) {
 } else {
   document.title = 'Screen preview | Straddie Noticeboard Network';
   pageTitle.textContent = 'Practice screen preview';
-  pageDescription.textContent = 'See how the same practice notice fits a venue TV, an onboard bus screen, a busy stop display or an interactive kiosk.';
+  pageDescription.textContent = 'Try a fictional notice on a wide display or touchscreen layout. SNN is a proposed community network.';
   boardLink.href = './board.html';
   boardLink.textContent = 'Browse the practice board';
   badge.textContent = 'Sample notice';
-  status.textContent = 'All notices on this screen are examples.';
+  status.textContent = 'Fictional examples · SNN is a proposed community network.';
   if (address.get('outage') === '1') setOutageDrill(true);
 }
 badge.hidden = false;

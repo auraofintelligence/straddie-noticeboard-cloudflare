@@ -78,8 +78,8 @@ export const notices = [
     id: "dunwich-screen-night",
     place: "Dunwich",
     category: "Arts & culture",
-    title: "Dunwich island arts night",
-    summary: "Practice invitation. Saturday, 6.30 pm in the community hall courtyard, Dunwich. Hear original music performed live and see a short captioned film about local printmaking, painting and music, told in the artists’ own voices.",
+    title: "Dunwich arts night",
+    summary: "Saturday, 6.30 pm, community hall courtyard. Enjoy live local music and a short captioned film about Straddie’s artists and makers.",
     ...practiceArt.artsNight,
   },
   {
@@ -135,7 +135,7 @@ export const notices = [
     place: "Dunwich",
     category: "Volunteering",
     title: "Lend a hand at the footy",
-    summary: "A rugby league match at Ron Stark Oval needs someone on the gate and a second person to take over at half-time. Ask the volunteer coordinator about a shift. Visiting supporters can check the kick-off against their return ferry.",
+    summary: "In this example, a rugby league club is looking for help on the gate at Ron Stark Oval, with another volunteer taking over at half-time. Ask the volunteer coordinator about a shift. Visiting supporters can check the kick-off against their return ferry.",
     ...spotIllustration("league"),
   },
   {
@@ -167,7 +167,7 @@ export const notices = [
     place: "Point Lookout",
     category: "Paid work",
     title: "Market morning setup shift",
-    summary: "A stallholder needs paid help setting up before market opening and packing down afterwards. Ask for the rate, start and finish times, location and employer’s contact before accepting. Check how you’ll get there for the early start.",
+    summary: "In this example, a stallholder is seeking paid help to set up and pack down. Ask for the rate, start and finish times, location and employer’s contact before accepting. Check how you’ll get there for the early start.",
     ...spotIllustration("venue"),
   },
   {

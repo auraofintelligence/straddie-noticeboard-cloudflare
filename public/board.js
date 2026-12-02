@@ -14,7 +14,7 @@ const clearFilters = document.querySelector("#clear-filters");
 const coverage = document.querySelector("#board-coverage");
 const startDraft = document.querySelector("#board-empty-draft");
 const isPilot = new URLSearchParams(window.location.search).get("mode") === "pilot";
-const itemLabel = isPilot ? "reviewed" : "sample";
+const itemLabel = isPilot ? "pilot demo" : "sample";
 
 let selectedPlace = "";
 let feedState = isPilot ? "loading" : "ready";
@@ -81,10 +81,10 @@ function renderNotices() {
   clearFilters.hidden = displayNotices.length === 0;
   startDraft.hidden = !isPilot || displayNotices.length > 0;
   const hasNotices = displayNotices.length > 0;
-  emptyTitle.textContent = hasNotices ? "No notices match those filters" : "No reviewed notices on this board yet";
-  emptyDescription.textContent = hasNotices ? "Try another place or category." : "You can draft a notice for review or browse the practice board to see an example.";
-  if (feedState === "loading") noticeCount.textContent = "Checking the reviewed pilot feed…";
-  else if (feedState === "unavailable") noticeCount.textContent = "The reviewed pilot feed is unavailable. This board will try again shortly.";
+  emptyTitle.textContent = hasNotices ? "No notices match those filters" : "No notices in this demonstration feed yet";
+  emptyDescription.textContent = hasNotices ? "Try another place or category." : "SNN is proposed. Browse the practice board to explore fictional examples, or try the draft tool.";
+  if (feedState === "loading") noticeCount.textContent = "Loading the pilot demonstration…";
+  else if (feedState === "unavailable") noticeCount.textContent = "The pilot demonstration could not load. You can still browse the practice examples.";
   else noticeCount.textContent = `${matches.length} ${itemLabel} ${matches.length === 1 ? "notice" : "notices"} shown`;
 }
 
@@ -117,11 +117,11 @@ clearFilters.addEventListener("click", () => {
 
 if (isPilot) {
   document.querySelector("#practice-sources").hidden = true;
-  document.title = "Reviewed noticeboard | Straddie Noticeboard Network";
-  document.querySelector("#board-title").textContent = "Reviewed noticeboard";
-  document.querySelector("#board-description").textContent = "This is where approved island notices appear. Each one names the publisher, links to the public source and shows when the notice comes down.";
-  document.querySelector("#coverage-title").textContent = "Reviewed notices by place";
-  document.querySelector("#board-footer-note").textContent = "Reviewed notices for Dunwich, Amity Point, Point Lookout and the wider island.";
+  document.title = "Pilot feed demo | Straddie Noticeboard Network";
+  document.querySelector("#board-title").textContent = "Pilot feed demo";
+  document.querySelector("#board-description").textContent = "This demonstration shows how a future reviewed feed could work. SNN is a proposal. The practice board has fictional examples to explore.";
+  document.querySelector("#coverage-title").textContent = "Demonstration notices by place";
+  document.querySelector("#board-footer-note").textContent = "SNN is a proposal. This feed is a demonstration of a possible future service.";
   const modeLink = document.querySelector("#board-mode-link");
   modeLink.href = "./board.html";
   modeLink.textContent = "Try the practice board";
