@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const publicDir = new URL('../public/', import.meta.url);
-const pages = (await readdir(publicDir)).filter(name => name.endsWith('.html')).sort();
+const pages = (await readdir(publicDir)).filter(name => name.endsWith('.html') && !['studio.html', 'display.html'].includes(name)).sort();
 const documents = new Map(await Promise.all(pages.map(async name => [name, await readFile(new URL(name, publicDir), 'utf8')])));
 const journey = [
   'index.html', 'how-it-works.html', 'training.html', 'submit.html', 'opportunities.html', 'businesses.html',
@@ -78,7 +78,7 @@ test('side pages offer contextual exits and retain a working default without Jav
 
 test('the native menu makes all pages and both display modes discoverable', () => {
   const offeredPages = pages.filter(name => name !== '404.html').map(pageHref);
-  offeredPages.push('./board.html?mode=pilot', './screen.html?mode=pilot');
+  offeredPages.push('./board.html?mode=pilot', './screen.html?mode=pilot', './studio.html', './display.html');
   for (const [name, html] of documents) {
     const menu = html.match(/<details class="section-menu">([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(menu, name);

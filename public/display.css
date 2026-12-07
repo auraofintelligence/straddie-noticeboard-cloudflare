@@ -1,0 +1,247 @@
+@font-face {
+  font-family: Archivo;
+  src: url("./assets/fonts/archivo-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #123c3d;
+  color: #fffdf3;
+  font-family: Archivo, Arial, sans-serif;
+  overflow: hidden;
+}
+#display-root,
+#display-scene {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #dcf5a1;
+  outline-offset: 3px;
+}
+.player-controls {
+  position: fixed;
+  z-index: 120;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #142b26ed;
+  backdrop-filter: blur(14px);
+  border: 1px solid #a8c4a544;
+  color: #fffdf3;
+  padding: 9px 12px;
+  border-radius: 12px;
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.player-home {
+  font-size: 25px;
+  text-decoration: none;
+  color: #dcf5a1;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.player-home span {
+  font-size: 12px;
+  color: #fffdf3;
+}
+.player-info {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  margin: 0 auto 0 12px;
+  min-width: 0;
+}
+.player-info strong {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-info span {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.player-controls button {
+  background: #ffffff16;
+  border: 1px solid #ffffff20;
+  border-radius: 6px;
+  color: inherit;
+  padding: 9px 13px;
+  min-height: 40px;
+  font:
+    500 12px Archivo,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.controls-hidden .player-controls {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+.controls-hidden {
+  cursor: none;
+}
+.player-controls:focus-within {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.player-line {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  height: 3px;
+  background: #dcf5a1;
+  width: 0;
+  transition: width 0.2s linear;
+}
+.player-notice {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 110;
+  padding: 9px 20px;
+  text-align: center;
+  background: #f6d289;
+  color: #28382c;
+  font-size: 12px;
+}
+.display-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8vw;
+  text-align: center;
+  background: #123c3d;
+}
+.display-empty > span {
+  font-size: 75px;
+  color: #dcf5a1;
+}
+.display-empty h1 {
+  font-size: clamp(30px, 5vw, 70px);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  max-width: 850px;
+  margin: 25px 0 12px;
+}
+.display-empty p {
+  font-size: clamp(14px, 2vw, 22px);
+  max-width: 650px;
+  color: #c1d8c8;
+}
+.display-empty a {
+  color: #dcf5a1;
+  font-size: 15px;
+  margin-top: 20px;
+}
+.display-empty[hidden],
+.player-notice[hidden] {
+  display: none;
+}
+@media (max-width: 650px) {
+  .player-controls {
+    left: 9px;
+    right: 9px;
+    bottom: 13px;
+    gap: 5px;
+    padding: 8px;
+  }
+  .player-home span {
+    display: none;
+  }
+  .player-info {
+    margin-left: 2px;
+    font-size: 10px;
+  }
+  .player-info strong {
+    max-width: 95px;
+  }
+  .player-info span {
+    font-size: 9px;
+  }
+  .player-controls button {
+    padding: 8px;
+    min-width: 34px;
+    font-size: 10px;
+  }
+  .player-notice {
+    font-size: 10px;
+    padding: 8px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-controls,
+  .player-line {
+    transition: none;
+  }
+}
+
+#player-details {
+  background: #f4f3ed;
+  color: #20352f;
+  border: 0;
+  border-radius: 14px;
+  width: min(460px, 92vw);
+  padding: 25px;
+  font-size: 14px;
+  max-height: 85vh;
+  overflow: auto;
+}
+#player-details::backdrop {
+  background: #071e18aa;
+}
+#player-details h2 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+#player-details dt {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5e735b;
+  margin-top: 18px;
+}
+#player-details dd {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+#player-details a {
+  color: #315d45;
+}
+.info-close {
+  float: right;
+  border: 1px solid #b8c8ae;
+  background: none;
+  color: #315d45;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+body:has(#player-details[open]) {
+  cursor: auto;
+}

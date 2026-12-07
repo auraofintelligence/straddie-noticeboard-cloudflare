@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="same-origin" />
+    <meta name="theme-color" content="#f4f3ed" />
+    <meta
+      name="description"
+      content="Choose a Straddie venue template, design a timed display and review it for selected screens."
+    />
+    <link rel="canonical" href="https://snn.readysetco-op.com/studio.html" />
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./studio-scenes.css" />
+    <link rel="stylesheet" href="./studio.css" />
+    <title>Screen studio | Straddie Noticeboard Network</title>
+    <script type="module" src="./studio.js"></script>
+  </head>
+  <body>
+    <a class="studio-skip" href="#workspace">Skip to studio</a>
+    <header class="studio-header">
+      <a class="studio-brand" href="./"
+        ><img
+          src="./assets/straddie-noticeboard-logo.png"
+          width="38"
+          height="38"
+          alt=""
+        /><span>Straddie<span>Screen studio</span></span></a
+      ><span class="trial-pill">PROTOTYPE WORKSPACE</span>
+      <div class="header-actions">
+        <a
+          class="quiet-button"
+          href="./display.html"
+          target="_blank"
+          rel="noopener"
+          >Try timed demo ↗</a
+        ><button class="solid-button" id="save-workspace">
+          Save workspace
+        </button>
+      </div>
+    </header>
+    <main id="workspace">
+      <section class="studio-intro">
+        <div>
+          <p class="eyebrow">YOUR VENUE. YOUR LOOK. YOUR SCREENS.</p>
+          <h1>Make a little<br /><em>screen magic.</em></h1>
+          <p>Choose a look. Add your story. Let it play.</p>
+        </div>
+        <div class="intro-note">
+          <span class="note-star" aria-hidden="true">✳</span>
+          <div>
+            <strong>Six starting points. Plenty of you.</strong>
+            <p>
+              Timed horizontal and vertical displays, with editing on computers,
+              phones and tablets.
+            </p>
+            <small
+              >Fictional examples. No venues or services are enrolled.</small
+            >
+          </div>
+        </div>
+      </section>
+      <div class="studio-tabs" role="tablist" aria-label="Studio steps">
+        <button
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-design"
+          id="tab-design"
+          data-tab="design"
+        >
+          1 <span>Design</span></button
+        ><button
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-schedule"
+          id="tab-schedule"
+          data-tab="schedule"
+          tabindex="-1"
+        >
+          2 <span>When &amp; where</span></button
+        ><button
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-review"
+          id="tab-review"
+          data-tab="review"
+          tabindex="-1"
+        >
+          3 <span>Review</span></button
+        ><button
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-screens"
+          id="tab-screens"
+          data-tab="screens"
+          tabindex="-1"
+        >
+          4 <span>Screens</span>
+        </button>
+      </div>
+      <div class="workspace-bar">
+        <label
+          >Workspace name<input
+            id="workspace-name"
+            maxlength="100"
+            value="My Straddie screen demo"
+        /></label>
+        <div>
+          <span class="save-state" id="save-state">Not saved yet</span
+          ><button class="text-button" id="copy-private" disabled>
+            Copy private studio link
+          </button>
+        </div>
+      </div>
+      <p
+        class="studio-status"
+        id="studio-status"
+        role="status"
+        aria-live="polite"
+      ></p>
+      <section role="tabpanel" aria-labelledby="tab-design" id="panel-design">
+        <div class="design-layout">
+          <aside class="template-shelf">
+            <div class="section-label">
+              <h2>Choose a template</h2>
+              <span>06</span>
+            </div>
+            <div id="template-gallery" class="template-gallery"></div>
+            <p class="small-note">
+              Choose a template to edit its slide. Add more slides to build your
+              own loop.
+            </p>
+          </aside>
+          <div class="preview-workspace">
+            <div class="preview-tools">
+              <div
+                class="device-switch"
+                role="group"
+                aria-label="Preview device"
+              >
+                <button
+                  data-device="landscape"
+                  aria-pressed="true"
+                  title="Horizontal monitor"
+                >
+                  Wide</button
+                ><button
+                  data-device="portrait"
+                  aria-pressed="false"
+                  title="Vertical monitor"
+                >
+                  Tall</button
+                ><button data-device="tablet" aria-pressed="false">
+                  Tablet</button
+                ><button data-device="phone" aria-pressed="false">Phone</button>
+              </div>
+              <button
+                id="preview-play"
+                class="text-button"
+                aria-pressed="false"
+              >
+                Play loop
+              </button>
+            </div>
+            <div class="preview-mat">
+              <div id="preview-frame" class="preview-frame">
+                <div id="preview-canvas" class="preview-canvas">
+                  <div id="scene-preview"></div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-caption">
+              <span id="preview-label">Welcome · Landscape</span
+              ><span id="preview-count">1 / 6</span>
+            </div>
+            <div class="playlist-heading">
+              <h2>Your playback loop</h2>
+              <button id="add-slide" class="text-button">+ Add slide</button>
+            </div>
+            <div
+              id="playlist"
+              class="playlist"
+              aria-label="Playback slides"
+            ></div>
+            <div class="slide-actions">
+              <button id="slide-left" class="text-button">← Earlier</button
+              ><button id="slide-right" class="text-button">Later →</button
+              ><button id="duplicate-slide" class="text-button">
+                Duplicate</button
+              ><button id="delete-slide" class="text-button">Remove</button>
+            </div>
+          </div>
+          <aside class="inspector">
+            <div class="section-label">
+              <h2>Make it yours</h2>
+              <span id="template-name">Welcome</span>
+            </div>
+            <form id="scene-form" autocomplete="off">
+              <label
+                >Venue or organisation<input
+                  data-field="venue"
+                  maxlength="160" /></label
+              ><label
+                >Main heading<textarea
+                  data-field="title"
+                  rows="2"
+                  maxlength="160"
+                ></textarea></label
+              ><label
+                >Introduction<input
+                  data-field="subtitle"
+                  maxlength="160" /></label
+              ><label
+                >Short message<textarea
+                  data-field="body"
+                  rows="3"
+                  maxlength="600"
+                ></textarea>
+              </label>
+              <details open>
+                <summary>Colours &amp; motion</summary>
+                <div class="palette-list" id="palette-list"></div>
+                <div class="colour-grid">
+                  <label
+                    >Background<input
+                      type="color"
+                      data-colour="background" /></label
+                  ><label>Text<input type="color" data-colour="text" /></label
+                  ><label
+                    >Accent<input type="color" data-colour="accent" /></label
+                  ><label
+                    >Panels<input type="color" data-colour="surface"
+                  /></label>
+                </div>
+                <p class="small-note" id="contrast-note"></p>
+                <label
+                  >Movement<select data-field="motion">
+                    <option value="none">Still</option>
+                    <option value="gentle">Gentle image movement</option>
+                    <option value="float">Floating graphic</option>
+                  </select></label
+                >
+              </details>
+              <details>
+                <summary>Images, video &amp; logo</summary>
+                <label
+                  >Background media<select id="media-type">
+                    <option value="image">Image</option>
+                    <option value="video">Video</option>
+                  </select></label
+                ><label
+                  >Public media URL<input
+                    id="media-url"
+                    type="url"
+                    placeholder="https://…" /></label
+                ><label class="upload-button"
+                  >Upload image or video<input
+                    type="file"
+                    id="media-upload"
+                    accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                /></label>
+                <p class="small-note">
+                  JPG, PNG, WebP, MP4 or WebM. Up to 8 MB per file. Uploaded
+                  media is public at its media link.
+                </p>
+                <label
+                  >Image fit<select id="media-fit">
+                    <option value="cover">Fill the area</option>
+                    <option value="contain">Show the whole image</option>
+                  </select></label
+                ><label
+                  >Image position<input
+                    id="media-position"
+                    type="range"
+                    min="0"
+                    max="100" /></label
+                ><label
+                  >Colour overlay<input
+                    data-field="overlay"
+                    type="range"
+                    min="0"
+                    max="90" /></label
+                ><label
+                  >Logo URL<input
+                    data-field="logo"
+                    type="url"
+                    placeholder="https://…" /></label
+                ><label class="upload-button"
+                  >Upload logo<input
+                    type="file"
+                    id="logo-upload"
+                    accept="image/jpeg,image/png,image/webp"
+                /></label>
+              </details>
+              <details>
+                <summary>Information panels</summary>
+                <div id="card-editors"></div>
+              </details>
+              <details>
+                <summary>Layers &amp; footer</summary>
+                <p class="small-note">
+                  Top of the list is the front layer. Show, hide or move a
+                  layer.
+                </p>
+                <div id="layer-list" class="layer-list"></div>
+                <label
+                  >Small heading<input
+                    data-field="kicker"
+                    maxlength="160" /></label
+                ><label
+                  >Footer message<textarea
+                    data-field="footer"
+                    rows="2"
+                    maxlength="600"
+                  ></textarea></label
+                ><label
+                  >Media credits<textarea
+                    data-field="credit"
+                    rows="2"
+                    maxlength="600"
+                  ></textarea>
+                </label>
+              </details>
+            </form>
+          </aside>
+        </div>
+      </section>
+      <section
+        role="tabpanel"
+        aria-labelledby="tab-schedule"
+        id="panel-schedule"
+        hidden
+      >
+        <div class="step-heading">
+          <p class="eyebrow">THE RIGHT PLACE. THE RIGHT TIME.</p>
+          <h2>When should it appear?</h2>
+          <p>
+            Event times and screen display times are separate. All times below
+            are Queensland time.
+          </p>
+        </div>
+        <div id="schedule-list" class="schedule-list"></div>
+      </section>
+      <section
+        role="tabpanel"
+        aria-labelledby="tab-review"
+        id="panel-review"
+        hidden
+      >
+        <div class="step-heading">
+          <p class="eyebrow">CHECK IT. THEN SHARE IT.</p>
+          <h2>Ready for the screens?</h2>
+          <p>
+            Saved drafts stay separate from the approved display. Your private
+            studio link controls editing and review in this prototype.
+          </p>
+        </div>
+        <div class="review-grid">
+          <div class="review-card">
+            <h3>Before you approve</h3>
+            <div id="review-checklist"></div>
+            <label class="check-label"
+              ><input type="checkbox" id="confirm-review" />I have checked the
+              facts, selected screens, timing, sources, credits and media
+              permissions for every slide in this demo.</label
+            ><label
+              >Reviewer name or role<input
+                id="reviewer"
+                maxlength="100"
+                placeholder="e.g. Venue duty manager"
+            /></label>
+            <div class="review-actions">
+              <button class="quiet-button" id="send-review">
+                Save &amp; send for review</button
+              ><button class="solid-button" id="approve-workspace">
+                Approve &amp; update screens
+              </button>
+            </div>
+            <p class="small-note">
+              All screen players carry a Demo label. Example bus times are never
+              presented as current departures.
+            </p>
+          </div>
+          <div class="review-card">
+            <h3>Publication</h3>
+            <p id="publication-status">No approved display yet.</p>
+            <button id="withdraw-workspace" class="danger-button">
+              Withdraw from all screens
+            </button>
+            <h3 class="history-heading">Recent activity</h3>
+            <ol id="review-history" class="review-history"></ol>
+          </div>
+        </div>
+      </section>
+      <section
+        role="tabpanel"
+        aria-labelledby="tab-screens"
+        id="panel-screens"
+        hidden
+      >
+        <div class="step-heading">
+          <p class="eyebrow">SET IT UP. LET IT PLAY.</p>
+          <h2>A home for every screen.</h2>
+          <p>
+            Open a display link in its browser. Playback starts automatically
+            and checks for approved changes every 15 seconds.
+          </p>
+        </div>
+        <div id="screen-list" class="screen-list"></div>
+        <button id="add-screen" class="quiet-button">+ Add screen</button>
+        <p class="small-note">
+          Matching open and close times means all day. Pause a screen, save and
+          approve to update its player. Player reports show a browser check-in,
+          not a human inspection.
+        </p>
+      </section>
+      <section class="workspace-footer">
+        <div>
+          <strong>Keep your work moving.</strong>
+          <p>
+            Save to continue on another device using your private studio link.
+            Display links contain no editing access.
+          </p>
+        </div>
+        <div class="footer-buttons">
+          <button class="quiet-button" id="export-workspace">
+            Export project</button
+          ><label class="quiet-button import-button"
+            >Import project<input
+              type="file"
+              id="import-workspace"
+              accept="application/json,.json" /></label
+          ><button id="new-workspace" class="text-button">New workspace</button>
+        </div>
+      </section>
+      <details class="recent-workspaces">
+        <summary>Workspaces saved on this browser</summary>
+        <div id="recent-workspaces"></div>
+      </details>
+    </main>
+    <footer class="studio-footer">
+      <a href="./">SNN home</a
+      ><a href="./how-it-works.html">Publishing process</a
+      ><a href="./setup.html">Screen setup</a
+      ><a href="./network.html">Sources &amp; credits</a
+      ><a href="https://readysetco-op.com/portal.html">Ready SETCO portal</a
+      ><span>Straddie Noticeboard Network · A proposed community network</span>
+    </footer>
+  </body>
+</html>

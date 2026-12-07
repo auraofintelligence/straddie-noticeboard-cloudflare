@@ -1,15 +1,40 @@
 {
   "name": "straddie-noticeboard-cloudflare",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-21",
   "workers_dev": true,
   "routes": [
     {
       "pattern": "snn.readysetco-op.com",
-      "custom_domain": true
-    }
+      "custom_domain": true,
+    },
   ],
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/media/*"],
     "directory": "./public",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+  },
+  "d1_databases": [
+    {
+      "binding": "STUDIO_DB",
+      "database_name": "straddie-noticeboard-studio",
+      "database_id": "9cb26fa9-49bd-407a-9d4f-6ec2e6258b72",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01,
+    },
+  },
+  "placement": {
+    "region": "aws:ap-southeast-2",
+  },
 }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="referrer" content="same-origin" />
+    <meta name="theme-color" content="#123c3d" />
+    <meta
+      name="description"
+      content="Timed landscape and portrait venue display demos for the Straddie Noticeboard Network."
+    />
+    <link rel="canonical" href="https://snn.readysetco-op.com/display.html" />
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./studio-scenes.css" />
+    <link rel="stylesheet" href="./display.css" />
+    <title>Timed display | Straddie Noticeboard Network</title>
+    <script type="module" src="./display.js"></script>
+  </head>
+  <body>
+    <main id="display-root" aria-label="Timed venue display">
+      <div id="display-scene"></div>
+      <div id="display-empty" class="display-empty" hidden>
+        <span aria-hidden="true">✳</span>
+        <h1 id="empty-title">Waiting for approved content</h1>
+        <p id="empty-message">
+          Save and approve your workspace in the screen studio.
+        </p>
+        <a href="./studio.html">Open screen studio</a>
+      </div>
+    </main>
+    <div id="player-notice" class="player-notice" hidden role="status"></div>
+    <div id="player-controls" class="player-controls">
+      <a href="./studio.html" class="player-home"
+        >✳ <span>Screen studio</span></a
+      >
+      <div class="player-info">
+        <strong id="player-name">Straddie demo loop</strong
+        ><span id="player-progress">Automatic playback</span>
+      </div>
+      <button id="player-previous" aria-label="Previous slide">←</button
+      ><button id="player-toggle" aria-label="Pause playback">Pause</button
+      ><button id="player-next" aria-label="Next slide">→</button
+      ><button id="player-info-button">Info</button
+      ><button id="player-fullscreen">Full screen</button>
+    </div>
+    <div id="player-line" class="player-line"></div>
+    <dialog id="player-details">
+      <form method="dialog"><button class="info-close">Close</button></form>
+      <h2>About this slide</h2>
+      <dl id="player-details-content"></dl>
+      <a href="./network.html">Project sources and credits</a>
+    </dialog>
+  </body>
+</html>
