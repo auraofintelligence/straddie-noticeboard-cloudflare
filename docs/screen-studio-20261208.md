@@ -1,4 +1,6 @@
-# Screen studio delivery and validation
+# Initial screen studio delivery and validation
+
+The private-link access model described in this initial delivery note has been replaced. See [the current moderation and access notes](moderation-and-access-20261208.md) and README for the deployed account model.
 
 ## Scope
 

@@ -6,11 +6,17 @@ import {
   escapeHtml as e,
 } from "./studio-model.js";
 import { renderScene } from "./studio-render.js";
+import { verifyEnvelope, verifiedBlob } from "./studio-integrity.js";
 const $ = (s) => document.querySelector(s),
   params = new URLSearchParams(location.search);
 const workspaceId = params.get("workspace"),
   screenId = params.get("screen") || "main";
-const cacheKey = `snn:screen:${workspaceId}:${screenId}`;
+const cacheKey = `snn:signed-screen:v2:${workspaceId}:${screenId}`;
+const trustedMedia = new Map(),
+  verifiedMedia = new Map();
+let refreshing = false,
+  mediaWarning = false,
+  approvedHash = "";
 let workspace = null,
   version = 0,
   index = 0,
@@ -95,6 +101,7 @@ function show(force = false) {
   renderScene($("#display-scene"), s, {
     format: screen?.format || "landscape",
     reviewedAt: workspace.reviewedAt || "",
+    trustedMedia: workspaceId ? trustedMedia : null,
   });
   $("#display-scene").classList.remove("scene-enter");
   void $("#display-scene").offsetWidth;
@@ -160,56 +167,139 @@ async function acknowledge() {
     });
   } catch {}
 }
-async function refresh() {
-  if (!workspaceId) return;
-  try {
-    const response = await fetch(
-      `/api/studio/${encodeURIComponent(workspaceId)}/screen/${encodeURIComponent(screenId)}`,
-      { cache: "no-store", signal: AbortSignal.timeout(8000) },
+async function applyEnvelope(envelope, isOffline = false) {
+  const data = await verifyEnvelope(envelope, { workspaceId, screenId });
+  if (!isOffline && Math.abs(Date.now() - Date.parse(data.issuedAt)) > 300000)
+    throw new Error("The display clock or package time could not be verified.");
+  if (data.version < version)
+    throw new Error("An older publication was returned.");
+  const previousId = currentId,
+    previousVersion = version;
+  mediaWarning = false;
+  if (data.workspace) {
+    const references = [
+      ...new Set(
+        data.workspace.scenes
+          .flatMap((s) => [s.media.url, s.logo])
+          .filter(Boolean),
+      ),
+    ];
+    for (const url of references) {
+      const expected = data.assets?.[url];
+      if (!expected) throw new Error("A media approval is missing.");
+      const key = url + ":" + expected.sha256;
+      if (verifiedMedia.has(key)) {
+        trustedMedia.set(url, verifiedMedia.get(key));
+        continue;
+      }
+      try {
+        const blob = await verifiedBlob(url, expected);
+        const objectUrl = URL.createObjectURL(blob);
+        verifiedMedia.set(key, objectUrl);
+        trustedMedia.set(url, objectUrl);
+      } catch {
+        trustedMedia.delete(url);
+        mediaWarning = true;
+      }
+    }
+  }
+  workspace = data.workspace;
+  version = data.version;
+  approvedHash = data.contentHash || "";
+  lastVerified = data.issuedAt;
+  offline = isOffline;
+  offset = isOffline ? 0 : Date.parse(data.issuedAt) - Date.now();
+  validClock = Date.now() + offset >= Date.parse(data.issuedAt) - 300000;
+  if (!isOffline) cacheWrite({ envelope });
+  const scenes = list();
+  index = Math.max(
+    0,
+    scenes.findIndex((s) => s.id === previousId),
+  );
+  $("#player-name").dataset.verification = workspace ? "signed" : "empty";
+  if (isOffline)
+    notice(
+      `Offline · signature checked · last verified ${new Date(lastVerified).toLocaleString("en-AU", { timeZone: "Australia/Brisbane" })} AEST. New corrections cannot be checked.`,
     );
+  else
+    notice(
+      mediaWarning
+        ? "Approved text only. Some media could not be verified."
+        : "",
+    );
+  show(data.version !== previousVersion);
+  void acknowledge();
+}
+async function useOffline() {
+  const cached = cacheRead();
+  if (!cached?.envelope) {
+    workspace = null;
+    empty(
+      "Approved content unavailable",
+      "Reconnect to load a verified display package.",
+    );
+    notice("No verified offline copy is available.");
+    return;
+  }
+  try {
+    await applyEnvelope(cached.envelope, true);
+  } catch {
+    workspace = null;
+    cacheWrite(null);
+    empty(
+      "Content verification failed",
+      "The saved package could not be verified. Reconnect before resuming playback.",
+    );
+    notice("Playback stopped. The cached approval is invalid.");
+  }
+}
+async function refresh() {
+  if (!workspaceId || refreshing) return;
+  refreshing = true;
+  try {
+    let response;
+    try {
+      response = await fetch(
+        `/api/studio/${encodeURIComponent(workspaceId)}/screen/${encodeURIComponent(screenId)}`,
+        { cache: "no-store", signal: AbortSignal.timeout(8000) },
+      );
+    } catch {
+      await useOffline();
+      return;
+    }
     if (!response.ok) {
+      if (response.status === 422) {
+        workspace = null;
+        cacheWrite(null);
+        empty(
+          "Content verification failed",
+          "The published revision does not match its approval.",
+        );
+        notice("Playback stopped. The publication could not be verified.");
+        return;
+      }
       if ([400, 404].includes(response.status)) {
         workspace = null;
         cacheWrite(null);
         empty("Display not found", "Check this screen link in the studio.");
         return;
       }
-      throw new Error("Feed unavailable");
+      await useOffline();
+      return;
     }
-    const data = await response.json();
-    const previousId = currentId;
-    workspace = data.workspace;
-    version = data.version;
-    offline = false;
-    lastVerified = data.serverTime;
-    offset = Date.parse(data.serverTime) - Date.now();
-    validClock = true;
-    notice("");
-    if (workspace) {
-      cacheWrite({ ...data, savedAt: new Date().toISOString(), offset });
-      const scenes = list();
-      index = Math.max(
-        0,
-        scenes.findIndex((s) => s.id === previousId),
+    try {
+      await applyEnvelope(await response.json());
+    } catch {
+      workspace = null;
+      cacheWrite(null);
+      empty(
+        "Content verification failed",
+        "This package does not match its signed approval.",
       );
-    } else cacheWrite(null);
-    show();
-    void acknowledge();
-  } catch {
-    offline = true;
-    const cached = cacheRead();
-    if (!workspace && cached?.workspace) {
-      workspace = cached.workspace;
-      version = cached.version;
-      lastVerified = cached.serverTime;
-      offset = cached.offset || 0;
+      notice("Playback stopped. The publication signature is invalid.");
     }
-    validClock =
-      !lastVerified || Date.now() + offset >= Date.parse(lastVerified) - 300000;
-    notice(
-      `Offline · last verified ${lastVerified ? new Date(lastVerified).toLocaleString("en-AU", { timeZone: "Australia/Brisbane" }) + " AEST" : "unavailable"}. Corrections cannot be checked.`,
-    );
-    show();
+  } finally {
+    refreshing = false;
   }
 }
 function demo() {
@@ -233,6 +323,13 @@ $("#player-info-button").addEventListener("click", () => {
   const s = list().find((s) => s.id === currentId);
   if (!s) return;
   const fields = [
+    [
+      "Approval",
+      workspaceId
+        ? "Signed publication and verified media"
+        : "Template preview, not a published notice",
+    ],
+    ...(approvedHash ? [["Revision fingerprint", approvedHash]] : []),
     ["Publisher", s.publisher],
     ["Credits", s.credit || "Check with the publisher"],
     [

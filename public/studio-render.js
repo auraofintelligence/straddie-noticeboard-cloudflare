@@ -2,7 +2,12 @@ import { escapeHtml as e, safeMediaUrl } from "./studio-model.js";
 export function renderScene(
   host,
   s,
-  { demo = true, format = "landscape", reviewedAt = "" } = {},
+  {
+    demo = true,
+    format = "landscape",
+    reviewedAt = "",
+    trustedMedia = null,
+  } = {},
 ) {
   host.className = `scene template-${s.template} motion-${s.motion} format-${format}`;
   for (const key of ["background", "text", "accent", "surface"])
@@ -13,7 +18,16 @@ export function renderScene(
     visible(key)
       ? `<div class="scene-layer layer-${key}" style="z-index:${s.layers.indexOf(key) + 1}">${html}</div>`
       : "";
-  const url = safeMediaUrl(s.media.url) ? s.media.url : "";
+  const url = trustedMedia
+    ? trustedMedia.get(s.media.url) || ""
+    : safeMediaUrl(s.media.url)
+      ? s.media.url
+      : "";
+  const logo = trustedMedia
+    ? trustedMedia.get(s.logo) || ""
+    : s.logo && safeMediaUrl(s.logo)
+      ? s.logo
+      : "";
   const media = url
     ? s.media.type === "video"
       ? `<video class="scene-media" src="${e(url)}" muted playsinline autoplay ${s.videoRule === "duration" ? "loop" : ""} preload="metadata" aria-label="Venue video"></video>`
@@ -66,7 +80,7 @@ export function renderScene(
     ) +
     layer(
       "logo",
-      `<div class="scene-brand">${s.logo && safeMediaUrl(s.logo) ? `<img src="${e(s.logo)}" alt="Venue logo">` : '<span class="brand-spark" aria-hidden="true">✳</span>'}<span>${e(s.venue)}</span></div>`,
+      `<div class="scene-brand">${logo ? `<img src="${e(logo)}" alt="Venue logo">` : '<span class="brand-spark" aria-hidden="true">✳</span>'}<span>${e(s.venue)}</span></div>`,
     ) +
     layer(
       "footer",

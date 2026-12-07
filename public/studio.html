@@ -43,8 +43,8 @@
       <section class="studio-intro">
         <div>
           <p class="eyebrow">YOUR VENUE. YOUR LOOK. YOUR SCREENS.</p>
-          <h1>Make a little<br /><em>screen magic.</em></h1>
-          <p>Choose a look. Add your story. Let it play.</p>
+          <h1>Your screen<br /><em>publishing desk.</em></h1>
+          <p>Draft, review and manage the information your screens carry.</p>
         </div>
         <div class="intro-note">
           <span class="note-star" aria-hidden="true">✳</span>
@@ -59,6 +59,27 @@
             >
           </div>
         </div>
+      </section>
+      <section class="account-panel" aria-label="Your account">
+        <div class="account-bar">
+          <strong id="auth-name">Checking account access…</strong>
+          <div>
+            <button id="auth-sign-in" class="solid-button">Sign in</button
+            ><button id="copy-account-id" class="text-button" hidden>
+              Copy my account ID</button
+            ><button id="auth-sign-out" class="quiet-button" hidden>
+              Sign out
+            </button>
+          </div>
+        </div>
+        <p id="auth-message" class="small-note" role="status"></p>
+      </section>
+      <section id="account-workspaces" class="account-workspaces" hidden>
+        <div class="section-label">
+          <h2>Your workspaces and review queue</h2>
+          <button id="refresh-workspaces" class="text-button">Refresh</button>
+        </div>
+        <div id="my-workspace-list"></div>
       </section>
       <div class="studio-tabs" role="tablist" aria-label="Studio steps">
         <button
@@ -98,6 +119,10 @@
           4 <span>Screens</span>
         </button>
       </div>
+      <button id="claim-legacy" class="quiet-button" hidden>Claim saved prototype draft</button><p class="access-summary" id="access-summary" role="status">
+        Previews are open to everyone. Saving and publishing require account
+        permissions.
+      </p>
       <div class="workspace-bar">
         <label
           >Workspace name<input
@@ -108,7 +133,7 @@
         <div>
           <span class="save-state" id="save-state">Not saved yet</span
           ><button class="text-button" id="copy-private" disabled>
-            Copy private studio link
+            Copy workspace link
           </button>
         </div>
       </div>
@@ -252,7 +277,7 @@
                   >Public media URL<input
                     id="media-url"
                     type="url"
-                    placeholder="https://…" /></label
+                    placeholder="Preview URL (upload before review)" /></label
                 ><label class="upload-button"
                   >Upload image or video<input
                     type="file"
@@ -366,9 +391,17 @@
             ><label
               >Reviewer name or role<input
                 id="reviewer"
+                readonly
                 maxlength="100"
-                placeholder="e.g. Venue duty manager"
+                placeholder="Set from the signed-in reviewer"
             /></label>
+            <label id="return-note-label" hidden
+              >Reason for returning this draft<textarea
+                id="return-note"
+                maxlength="600"
+                rows="3"
+              ></textarea>
+            </label>
             <div class="review-actions">
               <button class="quiet-button" id="send-review">
                 Save &amp; send for review</button
@@ -380,6 +413,18 @@
               All screen players carry a Demo label. Example bus times are never
               presented as current departures.
             </p>
+          </div>
+          <div class="review-card">
+            <h3>Access and provenance</h3>
+            <p id="approval-rule">
+              Approvals are tied to an account and exact submitted revision.
+            </p>
+            <button id="return-workspace" class="quiet-button" hidden>
+              Return for changes</button
+            ><button id="verify-audit" class="quiet-button">
+              Verify audit history
+            </button>
+            <p id="audit-verdict" class="small-note" role="status"></p>
           </div>
           <div class="review-card">
             <h3>Publication</h3>
@@ -414,6 +459,36 @@
           not a human inspection.
         </p>
       </section>
+      <details id="team-panel" class="team-panel" hidden>
+        <summary>People and permissions</summary>
+        <p>
+          Ask the person to sign in here once and copy their account ID. Venue
+          owners can appoint editors and hosts. Only the webmaster appoints
+          moderators.
+        </p>
+        <form id="team-form">
+          <label
+            >Account ID<input
+              id="team-account"
+              maxlength="100"
+              required /></label
+          ><label
+            >Role<select id="team-role">
+              <option value="editor">Editor</option>
+              <option value="host">Screen host</option>
+              <option value="moderator" id="team-moderator-option">
+                Moderator
+              </option>
+            </select></label
+          >
+          <fieldset>
+            <legend>Assigned screens for a host</legend>
+            <div id="team-screen-choices" class="screen-choices"></div>
+          </fieldset>
+          <button class="solid-button" type="submit">Grant access</button>
+        </form>
+        <div id="team-members"></div>
+      </details>
       <section class="workspace-footer">
         <div>
           <strong>Keep your work moving.</strong>
@@ -434,7 +509,7 @@
         </div>
       </section>
       <details class="recent-workspaces">
-        <summary>Workspaces saved on this browser</summary>
+        <summary>Legacy drafts from the earlier prototype</summary>
         <div id="recent-workspaces"></div>
       </details>
     </main>
@@ -446,5 +521,59 @@
       ><a href="https://readysetco-op.com/portal.html">Ready SETCO portal</a
       ><span>Straddie Noticeboard Network · A proposed community network</span>
     </footer>
+    <dialog id="sign-in-dialog">
+      <button id="sign-in-close" class="text-button dialog-close">Close</button>
+      <h2>Sign in to your screen desk</h2>
+      <p>Use your existing Ready SETCO username and password.</p>
+      <form id="sign-in-form">
+        <label
+          >Username<input
+            id="sign-in-username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required /></label
+        ><label
+          >Password<span class="password-control"
+            ><input
+              id="sign-in-password"
+              type="password"
+              autocomplete="current-password"
+              required /><button
+              type="button"
+              id="password-toggle"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+              </svg></button></span></label
+        ><button id="sign-in-submit" class="solid-button" type="submit">
+          Sign in
+        </button>
+        <p id="sign-in-status" role="status"></p>
+      </form>
+      <a href="https://readysetco-op.com/portal.html"
+        >Create an account or manage account access</a
+      >
+    </dialog>
   </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE = "snn-screen-studio-v2";
+const CACHE = "snn-screen-studio-v3";
 const FILES = [
   "./display.html",
   "./studio-model.js",
@@ -6,6 +6,8 @@ const FILES = [
   "./studio-scenes.css",
   "./display.css",
   "./display.js",
+  "./studio-trust.js",
+  "./studio-integrity.js",
   "./assets/fonts/archivo-var.woff2",
   "./assets/point-lookout.webp",
   "./assets/amity-jetty.webp",
@@ -58,7 +60,12 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE);
       try {
         const response = await fetch(request);
-        if (response.ok && response.status === 200)
+        if (
+          response.ok &&
+          response.status === 200 &&
+          (!url.pathname.startsWith("/media/") ||
+            response.headers.get("Cache-Control")?.startsWith("public"))
+        )
           await cache.put(request, response.clone());
         return response;
       } catch {

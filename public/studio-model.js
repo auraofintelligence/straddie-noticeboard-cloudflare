@@ -96,7 +96,7 @@ export const layerNames = {
 const content = {
   welcome: {
     kicker: "MINJERRIBAH / NORTH STRADBROKE ISLAND",
-    title: "A little island.\nA lot to discover.",
+    title: "Minjerribah.\nRoom to breathe.",
     subtitle: "Welcome to Straddie",
     body: "Settle in, find your bearings and make a day of it.",
     venue: "Your welcome point",
@@ -374,6 +374,13 @@ export function validateWorkspace(w, { publishing = false } = {}) {
     throw new Error(m);
   };
   const text = (v, n = 600) => typeof v === "string" && v.length <= n;
+  const keys = (value, allowed) =>
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.keys(value).every((k) => allowed.includes(k));
+  if (!keys(w, ["name", "screens", "scenes"]))
+    fail("Workspace metadata is controlled by the server.");
   const stamp = (v) => {
     if (v === "") return true;
     if (typeof v !== "string") return false;
@@ -405,6 +412,18 @@ export function validateWorkspace(w, { publishing = false } = {}) {
   const ids = new Set();
   for (const s of w.screens) {
     if (
+      !keys(s, [
+        "id",
+        "name",
+        "location",
+        "format",
+        "opens",
+        "closes",
+        "paused",
+      ])
+    )
+      fail("Check the supported screen fields.");
+    if (
       !s ||
       typeof s.id !== "string" ||
       !/^[a-zA-Z0-9-]{1,60}$/.test(s.id) ||
@@ -423,6 +442,42 @@ export function validateWorkspace(w, { publishing = false } = {}) {
   }
   const sceneIds = new Set();
   for (const s of w.scenes) {
+    if (
+      !keys(s, [
+        "id",
+        "template",
+        "kicker",
+        "title",
+        "subtitle",
+        "body",
+        "venue",
+        "footer",
+        "cards",
+        "publisher",
+        "sourceUrl",
+        "credit",
+        "theme",
+        "media",
+        "logo",
+        "motion",
+        "overlay",
+        "duration",
+        "videoRule",
+        "layers",
+        "hiddenLayers",
+        "publishStarts",
+        "publishEnds",
+        "eventStarts",
+        "eventEnds",
+        "screenIds",
+        "permissions",
+      ]) ||
+      !keys(s.media, ["url", "type", "fit", "position"]) ||
+      !keys(s.theme, ["name", "background", "text", "accent", "surface"]) ||
+      !Array.isArray(s.cards) ||
+      !s.cards.every((c) => keys(c, ["label", "value", "detail"]))
+    )
+      fail("Approval and access fields cannot be supplied as slide content.");
     if (
       !s ||
       typeof s.id !== "string" ||

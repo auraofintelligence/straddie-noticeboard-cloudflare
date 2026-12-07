@@ -11,6 +11,18 @@ import {
   contrast,
 } from "./studio-model.js";
 import { renderScene } from "./studio-render.js";
+import {
+  auth,
+  initialiseAuth,
+  ensureSignedIn,
+  refreshIdentity,
+} from "./studio-auth.js";
+import { verifyAudit } from "./studio-integrity.js";
+let permissions = null,
+  submissionHash = "",
+  hostMode = false,
+  legacy = false,
+  reviewEmpty = false;
 const $ = (selector) => document.querySelector(selector);
 let workspace = createWorkspace(),
   selected = 0,
@@ -55,32 +67,19 @@ function recent() {
   }
 }
 function remember() {
-  try {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify(
-        [
-          { id, token, name: workspace.name },
-          ...recent().filter((w) => w.id !== id),
-        ].slice(0, 20),
-      ),
-    );
-  } catch {
-    status(
-      "Workspace saved. Copy your private studio link so you can return to it.",
-    );
-  }
+  void loadMine();
   renderRecent();
 }
-function privateLink(w = { id, token }) {
-  return `${location.origin}/studio.html#${w.id}.${w.token}`;
+function privateLink(w = { id }) {
+  return `${location.origin}/studio.html?workspace=${encodeURIComponent(w.id)}`;
 }
 function displayLink(screenId) {
   return `${location.origin}/display.html?workspace=${encodeURIComponent(id)}&screen=${encodeURIComponent(screenId)}`;
 }
 async function request(path, body, { upload = false } = {}) {
+  const revision = auth.revision;
   const headers = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
+
   if (body && !upload) headers["Content-Type"] = "application/json";
   const response = await fetch(path, {
     method: body ? "POST" : "GET",
@@ -89,6 +88,9 @@ async function request(path, body, { upload = false } = {}) {
     cache: "no-store",
   });
   const result = await response.json();
+  if (revision !== auth.revision)
+    throw new Error("The signed-in account changed. Open the workspace again.");
+  if (response.status === 401) await refreshIdentity();
   if (!response.ok)
     throw new Error(
       result.error || "The studio could not complete that action.",
@@ -105,11 +107,15 @@ async function run(fn) {
     status(err.message, true);
   } finally {
     pending = false;
-    $("#save-workspace").disabled = false;
+    $("#save-workspace").disabled = Boolean(
+      id && permissions && !permissions.edit,
+    );
   }
 }
 function applyResult(r) {
   version = r.version;
+  permissions = r.permissions || permissions;
+  submissionHash = r.submissionHash || "";
   publishedVersion = r.publishedVersion || 0;
   publication = r.status;
   history = r.history || history;
@@ -118,15 +124,19 @@ function applyResult(r) {
   $("#copy-private").disabled = !id;
   updatePublication();
   renderHistory();
+  applyAccess();
 }
 async function save() {
+  await ensureSignedIn();
   validateWorkspace(workspace);
   if (id && !dirty) return;
   status("Saving workspace…");
   if (!id) {
     const r = await request("/api/studio", { workspace });
     id = r.id;
-    token = r.token;
+    token = "";
+    permissions = r.permissions;
+    submissionHash = r.submissionHash || "";
     version = r.version;
     publication = "draft";
     dirty = false;
@@ -141,7 +151,7 @@ async function save() {
   $("#copy-private").disabled = false;
   $("#save-state").textContent = "Saved online";
   status(
-    "Saved online. Use your private studio link to continue on another device.",
+    "Saved to your account. A workspace link does not grant anyone editing access.",
   );
   renderScreens();
   updatePublication();
@@ -150,37 +160,59 @@ function historyReplace() {
   window.history.replaceState(null, "", `${location.pathname}?workspace=${id}`);
 }
 async function loadWorkspace(credentials) {
-  const old = { id, token };
-  id = credentials.id;
-  token = credentials.token;
-  try {
-    const r = await request(`/api/studio/${id}`);
-    workspace = validateWorkspace(r.draft);
-    selected = 0;
-    version = r.version;
-    publishedVersion = r.publishedVersion;
-    publication = r.status;
-    history = r.history;
-    seen = r.seen;
-    dirty = false;
-    historyReplace();
-    remember();
-    renderAll();
-    status(
-      "Workspace loaded. Drafts and approved screens are kept separately.",
-    );
-  } catch (err) {
-    id = old.id;
-    token = old.token;
-    throw err;
+  await ensureSignedIn();
+  stopPreview();
+  if (credentials.token) {
+    try {
+      await request(`/api/studio/${credentials.id}/claim`, {
+        legacyToken: credentials.token,
+      });
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify(recent().filter((w) => w.id !== credentials.id)),
+      );
+    } catch (e) {
+      if (!e.message.includes("already belongs")) throw e;
+    }
   }
+  const r = await request(`/api/studio/${credentials.id}`);
+  id = credentials.id;
+  token = "";
+  selected = 0;
+  permissions = r.permissions;
+  submissionHash = r.submissionHash || "";
+  hostMode = Boolean(r.hostView);
+  legacy = Boolean(r.legacy);
+  reviewEmpty = Boolean(r.reviewOnly && !r.draft);
+  workspace =
+    hostMode || reviewEmpty
+      ? { name: r.name, screens: r.screens || [], scenes: [] }
+      : validateWorkspace(r.draft);
+  version = r.version;
+  publishedVersion = r.publishedVersion;
+  publication = r.status;
+  seen = r.seen;
+  dirty = false;
+  history = [];
+  historyReplace();
+  renderAll();
+  remember();
+  status(
+    hostMode
+      ? "Your assigned screens are ready to manage."
+      : permissions.review && !permissions.edit
+        ? "Review the submitted wording, sources, media and destinations."
+        : "Workspace loaded. Changes remain private until an independent moderator approves.",
+  );
+  if (hostMode) showTab("screens");
+  else if (permissions.review && !permissions.edit) showTab("review");
 }
 function renderRecent() {
   const host = $("#recent-workspaces");
   host.replaceChildren();
   for (const w of recent()) {
     const a = document.createElement("a");
-    a.href = privateLink(w);
+    a.href = `${location.origin}/studio.html#${w.id}.${w.token}`;
     a.textContent = w.name || "Saved workspace";
     a.addEventListener("click", (event) => {
       event.preventDefault();
@@ -317,9 +349,14 @@ function updatePublication() {
           : publishedVersion
             ? "Draft changes are separate from the last approved screen version."
             : "No approved display yet. Save, review and approve your first loop.";
-  $("#approve-workspace").disabled = publication !== "review" || dirty;
+  $("#approve-workspace").disabled =
+    publication !== "review" || dirty || !permissions?.canApprove;
   $("#withdraw-workspace").disabled =
-    !id || !publishedVersion || publication === "withdrawn";
+    !id ||
+    !publishedVersion ||
+    publication === "withdrawn" ||
+    !permissions?.withdraw;
+  applyAccess();
 }
 function renderReview() {
   $("#review-checklist").innerHTML = workspace.scenes
@@ -331,19 +368,33 @@ function renderReview() {
   $("#confirm-review").checked = workspace.scenes.every((s) => s.permissions);
   updatePublication();
   renderHistory();
+  applyAccess();
+  if (id && !hostMode) void loadAudit(false);
 }
 function renderHistory() {
   const labels = {
     save: "Draft saved",
     review: "Sent for review",
     approve: "Approved",
+    workspace_created: "Workspace created",
+    draft_saved: "Draft saved",
+    submitted_for_review: "Submitted for independent review",
+    publication_approved: "Publication approved",
+    publication_withdrawn: "Publication withdrawn",
+    access_granted: "Account access granted",
+    access_revoked: "Account access revoked",
+    media_uploaded: "Media uploaded",
+    screen_paused: "Screen paused",
+    screen_resumed: "Screen resumed",
+    returned_for_changes: "Returned for changes",
+    legacy_draft_claimed: "Legacy draft claimed",
     withdraw: "Withdrawn from screens",
   };
   $("#review-history").innerHTML = history.length
     ? history
         .map(
           (h) =>
-            `<li>${e(labels[h.action] || h.action)}${h.reviewer ? " · " + e(h.reviewer) : ""}<time>${e(new Date(h.at).toLocaleString("en-AU", { timeZone: "Australia/Brisbane" }))} AEST</time></li>`,
+            `<li>${e(labels[h.action] || h.action)}${h.actorId ? " · Account " + e(h.actorId.slice(0, 8)) : ""}${h.details?.note ? " · " + e(h.details.note) : ""}<time>${e(new Date(h.at).toLocaleString("en-AU", { timeZone: "Australia/Brisbane" }))} AEST</time></li>`,
         )
         .join("")
     : "<li>No publication activity yet.</li>";
@@ -356,11 +407,42 @@ function renderScreens() {
     })
     .join("");
   $("#add-screen").disabled = workspace.screens.length >= 12;
+  for (const control of $("#screen-list").querySelectorAll(
+    "[data-screen-field]",
+  ))
+    control.disabled = Boolean(id && !permissions?.edit);
+  for (const card of $("#screen-list").querySelectorAll(".screen-card")) {
+    const index = [...$("#screen-list").children].indexOf(card),
+      screen = workspace.screens[index];
+    if (
+      id &&
+      permissions?.manageScreens &&
+      (permissions.owner ||
+        permissions.admin ||
+        permissions.hostScreenIds.includes(screen.id))
+    ) {
+      const actions = card.querySelector(".screen-actions");
+      actions.insertAdjacentHTML(
+        "beforeend",
+        `<button class="quiet-button" data-live-pause="${e(screen.id)}" data-paused="true">Pause now</button><button class="quiet-button" data-live-pause="${e(screen.id)}" data-paused="false">Resume</button>`,
+      );
+    }
+  }
 }
 function renderAll() {
   $("#workspace-name").value = workspace.name;
   $("#copy-private").disabled = !id;
   $("#save-state").textContent = id ? "Saved online" : "Not saved yet";
+  if (hostMode) {
+    renderScreens();
+    applyAccess();
+    return;
+  }
+  if (reviewEmpty) {
+    renderReview();
+    applyAccess();
+    return;
+  }
   renderGallery();
   renderPlaylist();
   renderForm();
@@ -369,6 +451,7 @@ function renderAll() {
   renderReview();
   renderScreens();
   renderRecent();
+  applyAccess();
 }
 function stopPreview() {
   if (playing !== null) {
@@ -407,6 +490,8 @@ async function copyText(value, message) {
   }
 }
 function showTab(tab) {
+  if (hostMode) tab = "screens";
+  if (reviewEmpty) tab = "review";
   for (const button of document.querySelectorAll("[data-tab]")) {
     const active = button.dataset.tab === tab;
     button.setAttribute("aria-selected", String(active));
@@ -424,7 +509,8 @@ function showTab(tab) {
         renderScreens();
       });
   }
-  if (tab === "design") fitPreview();
+  if (tab === "design" && !reviewEmpty) fitPreview();
+  applyAccess();
 }
 $("#scene-form").addEventListener("submit", (event) => event.preventDefault());
 $("#scene-form").addEventListener("input", (event) => {
@@ -504,13 +590,15 @@ $("#copy-private").addEventListener(
   () =>
     void copyText(
       privateLink(),
-      "Private studio link copied. Anyone with it can edit and review this demo.",
+      "Workspace link copied. The recipient still needs account permission.",
     ),
 );
 for (const button of document.querySelectorAll("[data-tab]")) {
   button.addEventListener("click", () => showTab(button.dataset.tab));
   button.addEventListener("keydown", (event) => {
-    const tabs = [...document.querySelectorAll("[data-tab]")];
+    const tabs = [...document.querySelectorAll("[data-tab]")].filter(
+      (b) => !b.hidden,
+    );
     let i = tabs.indexOf(button);
     if (event.key === "ArrowRight") i = (i + 1) % tabs.length;
     else if (event.key === "ArrowLeft") i = (i + tabs.length - 1) % tabs.length;
@@ -626,7 +714,7 @@ $("#send-review").addEventListener(
       await save();
       applyResult(await request(`/api/studio/${id}/review`, { version }));
       status(
-        "Saved and sent for review. Check the previews, then approve to update the screens.",
+        "Submitted. A different authorised moderator can now approve this exact revision.",
       );
     }),
 );
@@ -639,7 +727,7 @@ $("#approve-workspace").addEventListener(
       applyResult(
         await request(`/api/studio/${id}/approve`, {
           version,
-          reviewer: $("#reviewer").value,
+          submissionHash,
         }),
       );
       status(
@@ -668,7 +756,10 @@ async function upload(input, logo = false) {
   const file = input.files[0];
   if (!file) return;
   if (file.size > 8 * 1024 * 1024) {
-    status("Choose a file up to 8 MB, or use a public media URL.", true);
+    status(
+      "Choose a file up to 8 MB. Uploads are required for moderated playback.",
+      true,
+    );
     input.value = "";
     return;
   }
@@ -678,6 +769,7 @@ async function upload(input, logo = false) {
     const uploaded = await request(`/api/studio/${id}/media`, file, {
       upload: true,
     });
+    applyResult(uploaded);
     if (logo && uploaded.type !== "image")
       throw new Error("Choose an image for the logo.");
     if (logo) scene().logo = uploaded.url;
@@ -721,7 +813,7 @@ $("#export-workspace").addEventListener("click", () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     status(
-      "Project exported. It contains public media links, not editing credentials.",
+      "Project exported. It contains content and media references, not account access.",
     );
   } catch (err) {
     status(err.message, true);
@@ -753,6 +845,11 @@ $("#import-workspace").addEventListener(
 );
 $("#new-workspace").addEventListener("click", () => {
   if (dirty && !confirm("Start again and discard unsaved changes?")) return;
+  permissions = null;
+  hostMode = false;
+  legacy = false;
+  reviewEmpty = false;
+  submissionHash = "";
   workspace = createWorkspace();
   selected = 0;
   id = "";
@@ -779,18 +876,295 @@ new ResizeObserver(() => {
 }).observe($("#preview-frame"));
 window.addEventListener("resize", resizeThumbnails);
 renderAll();
-const hash = /^#([a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(location.hash);
-const requested = new URLSearchParams(location.search).get("workspace");
-const credentials = hash
-  ? { id: hash[1], token: hash[2] }
-  : requested
-    ? recent().find((w) => w.id === requested)
+const initialHash = /^#([a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(location.hash);
+const requestedId = new URLSearchParams(location.search).get("workspace");
+let pendingOpen = initialHash
+  ? { id: initialHash[1], token: initialHash[2] }
+  : requestedId
+    ? { id: requestedId }
     : null;
-if (credentials) void run(() => loadWorkspace(credentials));
-else if (requested)
-  status(
-    "Open the private studio link to edit this workspace. Public display links do not provide editing access.",
-    true,
-  );
+let hadIdentity = false;
+window.addEventListener("snn-auth-change", () => {
+  if (auth.identity) {
+    hadIdentity = true;
+    void loadMine();
+    if (pendingOpen) {
+      const wanted = pendingOpen;
+      pendingOpen = null;
+      void run(() => loadWorkspace(wanted));
+    } else applyAccess();
+  } else {
+    if (hadIdentity) {
+      stopPreview();
+      workspace = createWorkspace();
+      id = "";
+      token = "";
+      version = 0;
+      publishedVersion = 0;
+      publication = "draft";
+      history = [];
+      seen = [];
+      dirty = false;
+      permissions = null;
+      hostMode = false;
+      legacy = false;
+      reviewEmpty = false;
+      submissionHash = "";
+      selected = 0;
+      localStorage.removeItem(storageKey);
+      window.history.replaceState(null, "", location.pathname);
+      renderAll();
+      $("#my-workspace-list").replaceChildren();
+      $("#team-members").replaceChildren();
+      $("#team-account").value = "";
+      $("#return-note").value = "";
+      $("#team-screen-choices").replaceChildren();
+      $("#audit-verdict").textContent = "";
+    }
+    applyAccess();
+  }
+});
+void initialiseAuth();
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("./studio-sw.js").catch(() => {});
+
+function applyAccess() {
+  $("#claim-legacy").hidden=!legacy;
+  const editable = !id || Boolean(permissions?.edit),
+    signedIn = Boolean(auth.identity);
+  $("#save-workspace").textContent = signedIn
+    ? "Save workspace"
+    : "Sign in to save";
+  $("#save-workspace").disabled = Boolean(id && !editable);
+  $("#workspace-name").readOnly = !editable;
+  for (const control of $("#scene-form").querySelectorAll(
+    "input,textarea,select,button",
+  ))
+    control.disabled = !editable;
+  for (const control of $("#schedule-list").querySelectorAll(
+    "input,textarea,select",
+  ))
+    control.disabled = !editable;
+  for (const key of [
+    "add-slide",
+    "duplicate-slide",
+    "delete-slide",
+    "slide-left",
+    "slide-right",
+    "add-screen",
+    "import-workspace",
+  ]) {
+    const c = $("#" + key);
+    if (c) c.disabled = !editable;
+  }
+  $("#send-review").hidden = Boolean(id && !permissions?.submit);
+  $("#send-review").disabled =
+    !signedIn || Boolean(id && !permissions?.submit) || legacy;
+  $("#confirm-review").disabled = !editable || !signedIn;
+  $("#approve-workspace").hidden = !permissions?.review;
+  $("#approve-workspace").disabled =
+    !permissions?.canApprove || publication !== "review" || dirty;
+  $("#reviewer").value = permissions?.review
+    ? auth.identity.displayName + " (signed-in account)"
+    : "";
+  $("#return-workspace").hidden = !permissions?.review;
+  $("#return-workspace").disabled = publication !== "review";
+  $("#return-note-label").hidden = !permissions?.review;
+  $("#withdraw-workspace").hidden = !permissions?.withdraw;
+  $("#verify-audit").disabled = !id || hostMode;
+  $("#team-panel").hidden = !id || !permissions?.manageTeam || legacy;
+  $("#team-moderator-option").disabled = !permissions?.grantModerators;
+  $("#access-summary").textContent = !signedIn
+    ? "Template previews are open. Sign in to save or submit."
+    : hostMode
+      ? "Screen host: only your assigned displays are available."
+      : legacy
+        ? "Legacy draft: account ownership must be confirmed before editing or publishing."
+        : permissions?.review && !permissions?.edit
+          ? "Moderator: review submitted content. Draft editing is not granted."
+          : id
+            ? "Drafting access: changes need independent moderation before reaching screens."
+            : "Create a workspace under your account. Only people granted access can open its draft.";
+  $("#approval-rule").textContent =
+    publication === "review"
+      ? permissions?.canApprove
+        ? "You may approve this submitted revision. Its fingerprint is " +
+          submissionHash
+        : permissions?.review
+          ? "You contributed to or submitted this revision. A different moderator must approve it."
+          : "This revision is waiting for an authorised moderator."
+      : "A named author submits; a different authorised moderator approves. Saving a change cancels a pending review.";
+  for (const button of document.querySelectorAll("[data-tab]"))
+    button.hidden =
+      (hostMode && button.dataset.tab !== "screens") ||
+      (reviewEmpty && button.dataset.tab !== "review");
+  if (reviewEmpty)
+    for (const panel of document.querySelectorAll('[role="tabpanel"]'))
+      panel.hidden = panel.id !== "panel-review";
+  if (hostMode)
+    for (const panel of document.querySelectorAll('[role="tabpanel"]'))
+      panel.hidden = panel.id !== "panel-screens";
+  $("#delete-slide").disabled = !editable || workspace.scenes.length < 2;
+  $("#slide-left").disabled = !editable || selected === 0;
+  $("#slide-right").disabled =
+    !editable || selected >= workspace.scenes.length - 1;
+  $("#add-screen").hidden = hostMode;
+  $("#export-workspace").disabled = hostMode;
+  $("#import-workspace").disabled = !editable;
+  if (!$("#team-panel").hidden && !$("#team-panel").open) {
+    $("#team-screen-choices").innerHTML = workspace.screens
+      .map(
+        (s) =>
+          `<label><input type="checkbox" name="host-screens" value="${e(s.id)}">${e(s.name)}</label>`,
+      )
+      .join("");
+  }
+}
+async function loadMine() {
+  if (!auth.identity) return;
+  try {
+    const result = await request("/api/studio");
+    const rows = result.workspaces.sort(
+      (a, b) =>
+        Number(b.status === "review" && b.permissions.canApprove) -
+        Number(a.status === "review" && a.permissions.canApprove),
+    );
+    $("#my-workspace-list").innerHTML = rows.length
+      ? rows
+          .map(
+            (w) =>
+              `<button class="workspace-choice" data-open-workspace="${e(w.id)}"><strong>${e(w.name)}</strong><span>${e(w.status)}${w.status === "review" && w.permissions.canApprove ? " · Your review is needed" : ""}${w.permissions.hostOnly ? " · Screen host" : ""}</span></button>`,
+          )
+          .join("")
+      : '<p class="small-note">No workspaces assigned yet. Create your own, or share your account ID with a venue owner.</p>';
+  } catch (err) {
+    status(err.message, true);
+  }
+}
+async function loadAudit(verify = false) {
+  try {
+    const result = await request(`/api/studio/${id}/audit`);
+    history = result.entries
+      .map((entry) => JSON.parse(entry.payload))
+      .reverse();
+    renderHistory();
+    if (verify) {
+      const valid =
+        result.complete &&
+        (await verifyAudit(result.entries)) &&
+        (!result.entries.length || result.entries.at(-1).hash === result.head);
+      $("#audit-verdict").textContent = valid
+        ? "Audit signatures, sequence and content fingerprints verified."
+        : "Audit verification failed or the history is incomplete.";
+    }
+  } catch (err) {
+    $("#audit-verdict").textContent = err.message;
+  }
+}
+async function loadTeam() {
+  if (!id || !permissions?.manageTeam) return;
+  try {
+    if (!$("#team-screen-choices").children.length)
+      $("#team-screen-choices").innerHTML = workspace.screens
+        .map(
+          (s) =>
+            `<label><input type="checkbox" name="host-screens" value="${e(s.id)}">${e(s.name)}</label>`,
+        )
+        .join("");
+    const data = await request(`/api/studio/${id}/team`);
+    $("#team-members").innerHTML =
+      data.members
+        .map(
+          (member) =>
+            `<div class="team-member"><span>${e(member.displayName)} (@${e(member.username)}) · ${e(member.role)}</span><button class="text-button" data-revoke-account="${e(member.accountId)}" data-revoke-role="${e(member.role)}" ${member.role === "moderator" && !permissions.grantModerators ? "disabled" : ""}>Remove access</button></div>`,
+        )
+        .join("") ||
+      '<p class="small-note">No additional people have been granted access.</p>';
+  } catch (err) {
+    status(err.message, true);
+  }
+}
+$("#refresh-workspaces").addEventListener("click", () => void loadMine());
+$("#my-workspace-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-open-workspace]");
+  if (button)
+    void run(() => loadWorkspace({ id: button.dataset.openWorkspace }));
+});
+$("#verify-audit").addEventListener(
+  "click",
+  () => void run(() => loadAudit(true)),
+);
+$("#return-workspace").addEventListener(
+  "click",
+  () =>
+    void run(async () => {
+      applyResult(
+        await request(`/api/studio/${id}/reject`, {
+          version,
+          note: $("#return-note").value,
+        }),
+      );
+      status("Returned to the author with your note.");
+      await loadAudit();
+      remember();
+    }),
+);
+$("#team-panel").addEventListener("toggle", () => {
+  if ($("#team-panel").open) void loadTeam();
+});
+$("#team-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void run(async () => {
+    const screenIds = [
+      ...document.querySelectorAll('[name="host-screens"]:checked'),
+    ].map((c) => c.value);
+    applyResult(
+      await request(`/api/studio/${id}/team`, {
+        version,
+        accountId: $("#team-account").value.trim(),
+        role: $("#team-role").value,
+        screenIds,
+        remove: false,
+      }),
+    );
+    status("Account access updated.");
+    await loadTeam();
+    remember();
+  });
+});
+$("#team-members").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-revoke-account]");
+  if (button)
+    void run(async () => {
+      applyResult(
+        await request(`/api/studio/${id}/team`, {
+          version,
+          accountId: button.dataset.revokeAccount,
+          role: button.dataset.revokeRole,
+          screenIds: [],
+          remove: true,
+        }),
+      );
+      await loadTeam();
+      status("Access revoked. New requests must use the current permissions.");
+    });
+});
+$("#screen-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-live-pause]");
+  if (button)
+    void run(async () => {
+      applyResult(
+        await request(`/api/studio/${id}/pause/${button.dataset.livePause}`, {
+          version,
+          paused: button.dataset.paused === "true",
+        }),
+      );
+      status(
+        button.dataset.paused === "true"
+          ? "Screen paused. Its next update will apply the change."
+          : "Screen resumed.",
+      );
+    });
+});
+
+$("#claim-legacy").addEventListener("click",()=>void run(async()=>{await request(`/api/studio/${id}/claim`,{version});legacy=false;await loadWorkspace({id});status("Draft linked to your account. Submit it for independent review before publishing.");}));
